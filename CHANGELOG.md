@@ -3,6 +3,11 @@
 `@integralways/dashboards`. Each version is released once, from a tag named after it (`0.1.0`), with the package
 attached to the GitHub release. The contract a project implements is versioned separately in CONTRACT.md.
 
+## 0.4.1 · 29 November 2026
+
+- A Trend's last time label is no longer cut off at the side of the chart ("25 Nov, 14:00" with hours): the chart leaves
+  room for half of it, on the right, or the left in Arabic.
+
 ## 0.4.0 · 25 November 2026
 
 Contract 0.3: `interval: 'auto'`.

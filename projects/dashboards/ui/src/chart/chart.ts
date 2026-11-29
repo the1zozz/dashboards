@@ -90,13 +90,17 @@ export class Chart {
     const formatNumber = (v: number) => this.i18n.number(v, { notation: 'compact' });
     const categories = { type: 'category', data: spec.buckets, inverse: rtl && !spec.horizontal, axisLabel: font,
       axisLine: { lineStyle: { color: line } }, axisTick: { show: false } };
+    // A line's last point sits on the plot's edge, its label centred under it: leave room for half of that label on that
+    // side (the right, or the left in Arabic), or a long one ("25 Nov, 14:00") is cut off.
+    const edge = spec.kind === 'line' && !spec.horizontal ? Math.ceil(textWidth(spec.buckets.at(-1) ?? '', font) / 2) : 0;
+    const sides = { left: rtl ? Math.max(8, edge) : 8, right: rtl ? 8 : Math.max(8, edge) };
     const values = { type: 'value', axisLabel: { ...font, formatter: formatNumber }, splitLine: { lineStyle: { color: line } },
       position: rtl ? 'right' : 'left', inverse: rtl && !!spec.horizontal };
     return {
       color: [1, 2, 3, 4].map((n) => token(`--dash-chart-${n}`)),
       textStyle: font,
       animation: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
-      grid: { top: spec.series.length > 1 ? 32 : 12, bottom: 8, left: 8, right: 8, containLabel: true },
+      grid: { top: spec.series.length > 1 ? 32 : 12, bottom: 8, ...sides, containLabel: true },
       legend: spec.series.length > 1 ? { top: 0, textStyle: font, icon: 'roundRect', itemWidth: 10, itemHeight: 10 } : undefined,
       tooltip: { trigger: 'axis', valueFormatter: (v: number) => this.i18n.number(v), textStyle: { fontFamily: font.fontFamily },
         backgroundColor: token('--dash-surface'), borderColor: line },
@@ -112,4 +116,16 @@ export class Chart {
             itemStyle: { borderRadius: spec.horizontal ? (rtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : [4, 4, 0, 0] } }),
     };
   }
+}
+
+let measure: CanvasRenderingContext2D | null = null;
+
+/** How wide {@code text} is drawn in {@code font}, in pixels (0 where there is no canvas to measure with). */
+function textWidth(text: string, font: { fontFamily: string; fontSize: number }): number {
+  measure ??= document.createElement('canvas').getContext('2d');
+  if (!measure) {
+    return 0;
+  }
+  measure.font = `${font.fontSize}px ${font.fontFamily || 'sans-serif'}`;
+  return measure.measureText(text).width;
 }
