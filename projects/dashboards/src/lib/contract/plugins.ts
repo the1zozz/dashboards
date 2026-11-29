@@ -45,6 +45,8 @@ export interface Field {
 export interface Measurable {
   name: string;
   label: string;
+  /** A second line in the builder's list, e.g. where it comes from ("web, mobile app"); also found by typing. */
+  hint?: string;
   fields: Field[];
 }
 

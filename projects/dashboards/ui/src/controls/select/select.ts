@@ -45,7 +45,9 @@ export class Select {
   protected readonly filterable = computed(() => this.options().length > 8);
   protected readonly shown = computed(() => {
     const f = this.filter().trim().toLowerCase();
-    return f ? this.options().filter((o) => o.label.toLowerCase().includes(f) || o.value.toLowerCase().includes(f)) : this.options();
+    return f
+      ? this.options().filter((o) => [o.label, o.value, o.hint ?? ''].some((text) => text.toLowerCase().includes(f)))
+      : this.options();
   });
   protected readonly width = signal(0);
 

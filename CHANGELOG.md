@@ -3,6 +3,13 @@
 `@integralways/dashboards`. Each version is released once, from a tag named after it (`0.1.0`), with the package
 attached to the GitHub release. The contract a project implements is versioned separately in CONTRACT.md.
 
+## 0.5.0 · 29 November 2026
+
+Contract 0.4: the optional `Measurable.hint`.
+
+- **A second line for each measurable** in the widget builder's list, from `Measurable.hint`: a project says where an
+  event comes from ("web, mobile app") when one name is sent by several apps. Typing in the list finds it too.
+
 ## 0.4.1 · 29 November 2026
 
 - A Trend's last time label is no longer cut off at the side of the chart ("25 Nov, 14:00" with hours): the chart leaves
