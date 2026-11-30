@@ -1,0 +1,64 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--dash-space-2);
+  block-size: 100%;
+}
+
+.dash-figure {
+  font-size: var(--dash-text-figure);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-ink);
+}
+
+.dash-unit {
+  margin-inline-start: var(--dash-space-1);
+  font-size: var(--dash-text-sm);
+  font-weight: 500;
+  color: var(--dash-muted);
+}
+
+/* The way to the goal, filled from where reading starts; full once it is reached. */
+.dash-goal-bar {
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--dash-accent-soft);
+  overflow: hidden;
+
+  span {
+    display: block;
+    block-size: 100%;
+    border-radius: 4px;
+    background: var(--dash-chart-1);
+  }
+
+  &.is-reached span {
+    background: var(--dash-good);
+  }
+}
+
+.dash-goal-words {
+  display: flex;
+  align-items: center;
+  gap: var(--dash-space-1);
+  font-size: var(--dash-text-sm);
+  color: var(--dash-muted);
+
+  &[data-tone='good'] {
+    font-weight: 600;
+    color: var(--dash-good);
+  }
+
+  svg {
+    inline-size: 16px;
+    block-size: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

@@ -1,0 +1,77 @@
+:host {
+  display: block;
+  block-size: 100%;
+  overflow: auto;
+}
+
+.dash-ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--dash-text-sm);
+
+  li {
+    display: grid;
+    grid-template-columns: 2.5ch minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--dash-space-3);
+    padding-block: var(--dash-space-2);
+    border-block-end: 1px solid var(--dash-line);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+}
+
+.dash-rank {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-muted);
+}
+
+.dash-ranked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dash-space-1);
+  min-inline-size: 0;
+}
+
+.dash-ranked-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dash-ink);
+}
+
+/* A thin bar against the largest value, starting where reading starts. */
+.dash-ranked-bar {
+  display: block;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--dash-accent-soft);
+
+  span {
+    display: block;
+    block-size: 100%;
+    border-radius: 2px;
+    background: var(--dash-chart-1);
+  }
+}
+
+/* Fixed widths, so every row's bar ends at the same place whatever its figures. */
+.dash-ranked-value {
+  min-inline-size: 7ch;
+  text-align: end;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-ink);
+}
+
+/* The change is in words ("+12%", "−5%"); its colour only repeats what the sign says. */
+.dash-ranked-change {
+  min-inline-size: 7ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-muted);
+}

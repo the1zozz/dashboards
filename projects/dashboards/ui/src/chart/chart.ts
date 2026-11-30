@@ -10,21 +10,24 @@ import {
   NgZone,
   viewChild,
 } from '@angular/core';
-import { BarChart, LineChart } from 'echarts/charts';
+import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import { ECharts, EChartsCoreOption, init, use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import { DashI18n } from '../i18n/dash-i18n';
 
-use([LineChart, BarChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer]);
+use([LineChart, BarChart, PieChart, GridComponent, TooltipComponent, LegendComponent, CanvasRenderer]);
 
 /** What a chart shows: one or more series over the same buckets (times or field values). */
 export interface ChartSpec {
-  kind: 'line' | 'bar';
+  /** A donut shows the first series as shares of a ring, one slice per bucket. */
+  kind: 'line' | 'bar' | 'donut';
   buckets: string[];
   series: { name: string; values: number[] }[];
   /** Bars grow sideways, longest first (a breakdown). */
   horizontal?: boolean;
+  /** A donut's last bucket is everything else, drawn in the muted colour so no colour stands for two things. */
+  other?: boolean;
 }
 
 /**
@@ -88,6 +91,10 @@ export class Chart {
     const line = token('--dash-line');
     const font = { color: ink, fontFamily: token('--dash-font'), fontSize: 12 };
     const formatNumber = (v: number) => this.i18n.number(v, { notation: 'compact' });
+    const colors = [1, 2, 3, 4].map((n) => token(`--dash-chart-${n}`));
+    if (spec.kind === 'donut') {
+      return this.donut(spec, colors, token, font);
+    }
     const categories = { type: 'category', data: spec.buckets, inverse: rtl && !spec.horizontal, axisLabel: font,
       axisLine: { lineStyle: { color: line } }, axisTick: { show: false } };
     // A line's last point sits on the plot's edge, its label centred under it: leave room for half of that label on that
@@ -97,7 +104,7 @@ export class Chart {
     const values = { type: 'value', axisLabel: { ...font, formatter: formatNumber }, splitLine: { lineStyle: { color: line } },
       position: rtl ? 'right' : 'left', inverse: rtl && !!spec.horizontal };
     return {
-      color: [1, 2, 3, 4].map((n) => token(`--dash-chart-${n}`)),
+      color: colors,
       textStyle: font,
       animation: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
       grid: { top: spec.series.length > 1 ? 32 : 12, bottom: 8, ...sides, containLabel: true },
@@ -116,6 +123,28 @@ export class Chart {
             itemStyle: { borderRadius: spec.horizontal ? (rtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : [4, 4, 0, 0] } }),
     };
   }
+
+  /** A ring of shares: slices start at the top and go clockwise, with a 2px gap in the surface colour between them. */
+  private donut(spec: ChartSpec, colors: string[], token: (name: string) => string,
+                font: { color: string; fontFamily: string; fontSize: number }): EChartsCoreOption {
+    const values = spec.series[0]?.values ?? [];
+    const last = spec.buckets.length - 1;
+    return {
+      textStyle: font,
+      animation: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      tooltip: { trigger: 'item', textStyle: { fontFamily: font.fontFamily }, backgroundColor: token('--dash-surface'),
+        borderColor: token('--dash-line'),
+        formatter: (p: { name: string; value: number; percent: number }) =>
+          `${escapeHtml(p.name)}: ${this.i18n.number(p.value)} (${this.i18n.number(p.percent / 100, { style: 'percent', maximumFractionDigits: 1 })})` },
+      series: [{
+        type: 'pie', radius: ['58%', '88%'], center: ['50%', '50%'], label: { show: false }, labelLine: { show: false },
+        itemStyle: { borderColor: token('--dash-surface'), borderWidth: 2 },
+        emphasis: { scale: false },
+        data: spec.buckets.map((name, i) => ({ name, value: values[i] ?? 0,
+          itemStyle: { color: spec.other && i === last ? token('--dash-muted') : colors[i % colors.length] } })),
+      }],
+    };
+  }
 }
 
 let measure: CanvasRenderingContext2D | null = null;
@@ -128,4 +157,9 @@ function textWidth(text: string, font: { fontFamily: string; fontSize: number })
   }
   measure.font = `${font.fontSize}px ${font.fontFamily || 'sans-serif'}`;
   return measure.measureText(text).width;
+}
+
+/** Text for the tooltip's HTML: a field value may hold anything. */
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }

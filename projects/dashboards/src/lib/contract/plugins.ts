@@ -1,6 +1,6 @@
 import { InjectionToken, Type } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Dashboard, DashboardSummary, GridPosition, QueryDocument, Visibility, WidgetResult } from './model';
+import { Dashboard, DashboardFilters, DashboardSummary, GridPosition, QueryDocument, Visibility, WidgetResult } from './model';
 
 /** Every plug-in may answer with a promise or an observable (the first value is used). */
 export type Answer<T> = Promise<T> | Observable<T>;
@@ -66,12 +66,18 @@ export interface DashboardAccess {
   canRemove?(dashboard: DashboardSummary): boolean;
 }
 
+/** A project's text in each language it has; English is shown where the reader's language is missing. */
+export interface LocalText {
+  en: string;
+  ar?: string;
+}
+
 /** A widget type: the built-in ones and a project's own. */
 export interface WidgetType {
   type: string;
-  /** Shown in the add-widget drawer; a label key of the package or a ready string. */
-  label: string;
-  description: string;
+  /** Shown in the add-widget drawer: a label key of the package, a ready string, or one text per language. */
+  label: string | LocalText;
+  description: string | LocalText;
   /** An inline SVG path (24×24 view box) for the drawer. */
   icon: string;
   /** The component that draws one widget; it gets {@link WidgetView} as its input `view`. */
@@ -80,6 +86,21 @@ export interface WidgetType {
   minSize?: Pick<GridPosition, 'w' | 'h'>;
   /** Whether it asks the data source for a result (a note does not). */
   needsData: boolean;
+  /**
+   * For a type that does not need a query document (needsData false): the component the builder shows to edit its
+   * settings. It takes the inputs of {@link WidgetEditorInputs}. Without it, the builder edits a note's text.
+   */
+  editor?: Type<unknown>;
+  /** Whether the settings are complete enough to add the widget; the builder says what is missing until then. */
+  ready?(settings: Record<string, unknown>): boolean;
+}
+
+/** The inputs a project's settings editor ({@link WidgetType.editor}) receives. */
+export interface WidgetEditorInputs {
+  settings: Record<string, unknown>;
+  /** Called with the whole new settings object on every change. */
+  change: (settings: Record<string, unknown>) => void;
+  language: string;
 }
 
 /** What a widget component receives. */
@@ -88,6 +109,11 @@ export interface WidgetView {
   settings: Record<string, unknown>;
   result: WidgetResult | null;
   language: string;
+  /**
+   * The dashboard's filters as they apply now (the reader's, in the filter bar): a widget that fetches its own data
+   * (needsData false) follows the same period, comparison and conditions.
+   */
+  filters: DashboardFilters;
 }
 
 /** What a project gives {@link provideDashboards}. */

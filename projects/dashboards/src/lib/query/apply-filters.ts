@@ -1,4 +1,4 @@
-import { DashboardFilters, Period, QueryDocument, WidgetResult } from '../contract/model';
+import { DashboardFilters, MAX_SPLIT_LINES, Period, QueryDocument, WidgetResult } from '../contract/model';
 import { periodRange } from './filters';
 
 const DAY_MS = 86_400_000;
@@ -6,13 +6,16 @@ const DAY_MS = 86_400_000;
 /**
  * The query a widget actually runs: its own conditions plus the dashboard's (both apply), and its own period when it
  * has one, else the dashboard's. A widget never loses a condition of its own to the filter bar. An automatic interval
- * becomes the one that suits the period.
+ * becomes the one that suits the period, and a split over time keeps at most {@link MAX_SPLIT_LINES} lines.
  */
 export function applyFilters(query: QueryDocument, filters: DashboardFilters, now: Date = new Date()): QueryDocument {
   const period = query.period ?? filters.period;
   const run: QueryDocument = { ...query, where: [...filters.where, ...query.where], period };
   if (query.interval === 'auto') {
     run.interval = autoInterval(period, now);
+  }
+  if (query.interval && query.by) {
+    run.limit = Math.max(1, Math.min(query.limit ?? MAX_SPLIT_LINES, MAX_SPLIT_LINES));
   }
   return run;
 }

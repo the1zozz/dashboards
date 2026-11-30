@@ -1,9 +1,11 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, resource } from '@angular/core';
 import {
   Condition,
   DashboardFilters,
   Field,
   FIELD_CATALOG,
+  MAX_SPLIT_LINES,
   Measurable,
   Measure,
   Period,
@@ -15,6 +17,7 @@ import {
 import { DashI18n } from '../i18n/dash-i18n';
 import { Select, SelectOption } from '../controls/select/select';
 import { WidgetFrame } from '../widget-frame/widget-frame';
+import { goalTarget } from '../widgets/goal-widget/goal-widget';
 
 /** What the builder edits: a widget before it has an id and a place. */
 export type WidgetDraft = Omit<Widget, 'id' | 'position'>;
@@ -22,7 +25,11 @@ export type WidgetDraft = Omit<Widget, 'id' | 'position'>;
 /** How a widget type splits its measure. */
 type Split = 'none' | 'time' | 'field';
 
-const SPLIT: Record<string, Split> = { number: 'none', trend: 'time', breakdown: 'field', table: 'field' };
+const SPLIT: Record<string, Split> = {
+  number: 'none', goal: 'none', trend: 'time', breakdown: 'field', share: 'field', ranking: 'field', table: 'field',
+};
+/** Share folds what it does not draw into "Other", so it reads as many values as a project gives (core: 50). */
+const SHARE_ROWS = 50;
 const AGGREGATES: Measure['aggregate'][] = ['count', 'unique', 'sum', 'average'];
 const INTERVALS: NonNullable<QueryDocument['interval']>[] = ['auto', 'hour', 'day', 'week', 'month'];
 const UNITS = ['hour', 'day', 'week', 'month'] as const;
@@ -35,7 +42,7 @@ const OPS: Condition['op'][] = ['eq', 'neq', 'contains', 'gt', 'lt'];
  */
 @Component({
   selector: 'dash-widget-builder',
-  imports: [Select, WidgetFrame],
+  imports: [NgComponentOutlet, Select, WidgetFrame],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './widget-builder.html',
   styleUrl: './widget-builder.scss',
@@ -70,7 +77,19 @@ export class WidgetBuilder {
   protected readonly tried = linkedSignal(() => { this.type(); return false; });
 
   protected readonly split = computed(() => SPLIT[this.type().type] ?? 'none');
-  protected readonly isNote = computed(() => !this.type().needsData);
+  protected readonly isNote = computed(() => !this.type().needsData && !this.type().editor);
+  /** A project's type that brings its own settings editor. */
+  protected readonly editor = computed(() => this.type().editor ?? null);
+  protected readonly editorInputs = computed(() => ({
+    settings: this.draft().settings,
+    change: (settings: Record<string, unknown>) => this.draft.update((d) => ({ ...d, settings })),
+    language: this.i18n.language(),
+  }));
+  /** Trend's choice of one line per value: the field options, after "one line". */
+  protected readonly lineOptions = computed<SelectOption[]>(() => [
+    { value: '', label: this.i18n.t('builder.oneLine') }, ...this.fieldOptions(),
+  ]);
+  protected readonly maxLines = MAX_SPLIT_LINES;
   protected readonly query = computed(() => this.draft().query);
 
   protected readonly measurableOptions = computed<SelectOption[]>(() =>
@@ -98,10 +117,15 @@ export class WidgetBuilder {
   /** What is still missing, as message keys; empty when the widget can be finished. */
   protected readonly problems = computed(() => {
     const q = this.query();
-    if (this.isNote() || !q) {
+    const type = this.type();
+    if (type.ready && !type.ready(this.draft().settings)) {
+      return ['builder.problem.settings'];
+    }
+    if (!type.needsData || !q) {
       return [];
     }
     const problems: string[] = [];
+    if (type.type === 'goal' && goalTarget(this.draft().settings) === null) problems.push('builder.problem.target');
     if (!q.measure.of) problems.push('builder.problem.of');
     if (this.needsField() && !q.measure.field) problems.push('builder.problem.field');
     if (this.split() === 'field' && !q.by) problems.push('builder.problem.by');
@@ -112,7 +136,7 @@ export class WidgetBuilder {
 
   /** The widget as the preview shows it: only once there is something to ask the data source. */
   protected readonly preview = computed<Widget | null>(() => {
-    if (!this.isNote() && this.problems().length > 0) {
+    if (this.problems().length > 0) {
       return null;
     }
     const d = this.draft();
@@ -150,6 +174,27 @@ export class WidgetBuilder {
 
   protected setQuery(change: Partial<QueryDocument>): void {
     this.updateQuery((q) => ({ ...q, ...change }));
+  }
+
+  /** Trend: one line, or one per value of a field (the largest few). */
+  protected setLines(field: string | null): void {
+    this.updateQuery((q) => {
+      const next = { ...q };
+      if (field) {
+        next.by = field;
+        next.limit = MAX_SPLIT_LINES;
+      } else {
+        delete next.by;
+        delete next.limit;
+      }
+      return next;
+    });
+  }
+
+  /** Goal: the target, a positive number, or nothing yet. */
+  protected setTarget(text: string): void {
+    const n = Number(text);
+    this.setSetting('target', text.trim() !== '' && Number.isFinite(n) && n > 0 ? n : undefined);
   }
 
   protected setLimit(text: string): void {
@@ -226,12 +271,12 @@ export class WidgetBuilder {
   private empty(): WidgetDraft {
     const type = this.type();
     if (!type.needsData) {
-      return { type: type.type, title: '', settings: { text: '' } };
+      return { type: type.type, title: '', settings: type.editor ? {} : { text: '' } };
     }
     const split = SPLIT[type.type] ?? 'none';
     const query: QueryDocument = { measure: { aggregate: 'count', of: '' }, where: [] };
     if (split === 'time') query.interval = 'auto';
-    if (split === 'field') query.limit = 10;
+    if (split === 'field') query.limit = type.type === 'share' ? SHARE_ROWS : 10;
     return { type: type.type, title: '', settings: {}, query };
   }
 }

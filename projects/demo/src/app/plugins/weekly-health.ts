@@ -1,6 +1,6 @@
 import { Dashboard } from '@integralways/dashboards';
 
-/** The demo's sample dashboard: every built-in widget type, and one widget the reader may not see. */
+/** The demo's sample dashboard: every built-in widget type, the demo's own heading, and one widget the reader may not see. */
 export const WEEKLY_HEALTH: Dashboard = {
   id: 'weekly-health',
   name: 'Weekly health',
@@ -30,5 +30,17 @@ export const WEEKLY_HEALTH: Dashboard = {
       settings: {}, position: { x: 4, y: 6, w: 4, h: 4 } },
     { id: 'w9', type: 'number', title: 'Invoices paid', query: { measure: { aggregate: 'sum', of: 'invoice.paid', field: 'amount' }, where: [] },
       settings: { unit: 'USD' }, position: { x: 8, y: 6, w: 4, h: 4 } },
+    { id: 'w10', type: 'heading', title: '', settings: { text: 'Goals and shares', showPeriod: true },
+      position: { x: 0, y: 10, w: 12, h: 1 } },
+    { id: 'w11', type: 'goal', title: 'Sign-ups this week', query: { measure: { aggregate: 'count', of: 'sign_up' }, where: [] },
+      settings: { target: 800 }, position: { x: 0, y: 11, w: 3, h: 2 } },
+    { id: 'w12', type: 'goal', title: 'Tasks completed', query: { measure: { aggregate: 'count', of: 'task.completed' }, where: [] },
+      settings: { target: 2500 }, position: { x: 0, y: 13, w: 3, h: 2 } },
+    { id: 'w13', type: 'trend', title: 'Visits by channel', query: { measure: { aggregate: 'count', of: 'visit' }, where: [],
+      interval: 'auto', by: 'channel', limit: 4 }, settings: {}, position: { x: 3, y: 11, w: 9, h: 4 } },
+    { id: 'w14', type: 'share', title: 'Sign-ups by country', query: { measure: { aggregate: 'count', of: 'sign_up' }, where: [],
+      by: 'country', limit: 50 }, settings: {}, position: { x: 0, y: 15, w: 6, h: 4 } },
+    { id: 'w15', type: 'ranking', title: 'Top channels', query: { measure: { aggregate: 'count', of: 'visit' }, where: [],
+      by: 'channel', limit: 10 }, settings: {}, position: { x: 6, y: 15, w: 6, h: 4 } },
   ],
 };

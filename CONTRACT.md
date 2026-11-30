@@ -3,7 +3,8 @@
 What a project implements to use `@integralways/dashboards`, and what the package promises in return. Projects are
 reviewed against this file; behaviour that is not here is not promised.
 
-**Version 0.4 · 2026-11-29** (draft: changes freely until 1.0). 0.4 adds the optional `Measurable.hint`; 0.3
+**Version 0.5 · 2026-11-30** (draft: changes freely until 1.0). 0.5 adds a Trend split by a field, a project widget's
+settings `editor` and `ready`, a widget type's label in each language, and `WidgetView.filters`; 0.4 the optional `Measurable.hint`; 0.3
 `interval: 'auto'`; 0.2 the optional `canRemove` and the list.
 
 ## 1. Two entry points
@@ -47,7 +48,12 @@ Every method may answer with a `Promise` or an `Observable` (its first value is 
    the project's server must still refuse it. A built-in dashboard is never edited, shared or deleted, whatever these
    answer: it is copied.
 5. **Extra widget types**: a `WidgetType` with a standalone component that takes one input, `view: WidgetView`. A
-   project type with a built-in type's name replaces the built-in one.
+   project type with a built-in type's name replaces the built-in one. Its `label` and `description` may be one text
+   per language (`{ en, ar }`). `view.filters` holds the dashboard's filters as
+   they apply now, so a type that fetches its own data (`needsData: false`) follows the same period and comparison. Such
+   a type may bring an `editor`: a standalone component the builder shows in place of the query form, with the inputs
+   `settings`, `change` (call it with the whole new settings object) and `language`. Its optional `ready(settings)`
+   keeps the builder from adding the widget until the settings are complete.
 
 ## 3. The model
 
@@ -60,8 +66,10 @@ New dashboards are **private**; the owner shares them with the workspace.
 ## 4. Query documents and filters
 
 A `QueryDocument` is one `measure` (`count`, `unique`, `sum` or `average` of a measurable, with a `field` for sum,
-average and unique), `where` conditions, and optionally `by` (split by a field, with a `limit`) or `interval` (split
-over time), and its own `period`. `interval: 'auto'` follows the period that applies (hours for up to 2 days, days up to
+average and unique), `where` conditions, and optionally `by` (split by a field, with a `limit`), `interval` (split
+over time), or both: one series per value of the field over time, for the period's top `limit` values, at most
+`MAX_SPLIT_LINES` (4, one per chart colour). The package caps that limit and asks such a query without the comparison;
+the data source answers it with one series per value, named by the value, largest first. It has its own `period`. `interval: 'auto'` follows the period that applies (hours for up to 2 days, days up to
 3 months, weeks up to a year, else months); the package resolves it, so the data source only sees hour, day, week or
 month.
 
@@ -86,8 +94,8 @@ longest period.
 
 | `kind` | Shape | Drawn by |
 |---|---|---|
-| `number` | `value`, optional `previous` | Number |
-| `series` | `buckets` and one or more named `series` of values | Trend (over time), Breakdown (by a field), Table |
+| `number` | `value`, optional `previous` | Number, Goal (against the target in its settings) |
+| `series` | `buckets` and one or more named `series` of values | Trend (over time, one line per value when split by a field), Breakdown, Share and Top list (by a field), Table |
 | `table` | `columns` and `rows` | Table |
 | `noAccess` | — | Every widget: "You don't have access to this data." |
 

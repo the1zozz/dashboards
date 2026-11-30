@@ -40,6 +40,14 @@ describe('autoInterval', () => {
     expect(applyFilters({ ...query, period: { last: 24, unit: 'hour' } }, filters, now).interval).toBe('hour');
     expect(applyFilters({ ...query, interval: 'week' }, filters, now).interval).toBe('week');
   });
+
+  it('keeps a split over time to one line per chart colour, and leaves a split by a field alone', () => {
+    const split: QueryDocument = { measure: { aggregate: 'count', of: 'signup' }, where: [], interval: 'day', by: 'country' };
+    expect(applyFilters(split, filters, now).limit).toBe(4);
+    expect(applyFilters({ ...split, limit: 2 }, filters, now).limit).toBe(2);
+    expect(applyFilters({ ...split, limit: 30 }, filters, now).limit).toBe(4);
+    expect(applyFilters({ ...split, interval: undefined, limit: 30 }, filters, now).limit).toBe(30);
+  });
 });
 
 describe('isEmpty', () => {
