@@ -5,6 +5,7 @@ import { DemoAccess } from './plugins/demo-access';
 import { DemoCatalog } from './plugins/demo-catalog';
 import { DemoData } from './plugins/demo-data';
 import { DemoStore } from './plugins/demo-store';
+import { HEADING_WIDGET } from './plugins/heading-widget/heading-widget';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,6 +16,7 @@ export const appConfig: ApplicationConfig = {
       data: DemoData,
       fields: DemoCatalog,
       access: DemoAccess,
+      widgets: [HEADING_WIDGET],
       language: () => inject(DemoSettings).language(),
     }),
   ],

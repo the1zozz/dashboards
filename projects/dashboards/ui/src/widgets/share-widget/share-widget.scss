@@ -1,0 +1,93 @@
+:host {
+  display: block;
+  block-size: 100%;
+}
+
+/* The ring beside its legend; the legend goes under the ring when the widget is narrow. */
+.dash-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dash-space-4);
+  block-size: 100%;
+  overflow: auto;
+}
+
+.dash-ring {
+  position: relative;
+  flex: 0 0 auto;
+  inline-size: min(180px, 100%);
+  aspect-ratio: 1;
+
+  dash-chart {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.dash-ring-total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.dash-ring-figure {
+  font-size: var(--dash-text-title);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-ink);
+}
+
+.dash-ring-label {
+  font-size: var(--dash-text-sm);
+  color: var(--dash-muted);
+}
+
+.dash-legend {
+  flex: 1 1 160px;
+  min-inline-size: 0;
+  max-inline-size: 320px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--dash-text-sm);
+
+  li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--dash-space-2);
+    padding-block: var(--dash-space-1);
+  }
+}
+
+.dash-swatch {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 3px;
+}
+
+.dash-legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dash-ink);
+}
+
+.dash-legend-share {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-ink);
+}
+
+.dash-legend-value {
+  min-inline-size: 4ch;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-muted);
+}

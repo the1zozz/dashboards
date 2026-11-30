@@ -1,0 +1,15 @@
+<ol class="dash-ranking">
+  @for (row of rows(); track row.name) {
+    <li>
+      <span class="dash-rank">{{ i18n.number(row.rank) }}</span>
+      <div class="dash-ranked">
+        <span class="dash-ranked-name" [title]="row.name"><bdi>{{ row.name }}</bdi></span>
+        <span class="dash-ranked-bar" aria-hidden="true"><span [style.inline-size.%]="row.width * 100"></span></span>
+      </div>
+      <span class="dash-ranked-value">{{ i18n.number(row.value) }}</span>
+      @if (compared()) {
+        <span class="dash-ranked-change">@if (row.change; as change) {<bdi>{{ change }}</bdi>}</span>
+      }
+    </li>
+  }
+</ol>

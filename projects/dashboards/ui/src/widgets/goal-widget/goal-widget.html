@@ -1,0 +1,15 @@
+@if (value() !== null) {
+  <div class="dash-figure">
+    <bdi>{{ i18n.number(value()!) }}</bdi>
+    @if (unit()) {<span class="dash-unit">{{ unit() }}</span>}
+  </div>
+  <div class="dash-goal-bar" [class.is-reached]="reached()" aria-hidden="true">
+    <span [style.inline-size.%]="(progress() > 1 ? 1 : progress()) * 100"></span>
+  </div>
+  <div class="dash-goal-words" [attr.data-tone]="reached() ? 'good' : null">
+    @if (reached()) {
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
+    }
+    <bdi>{{ words() }}</bdi>
+  </div>
+}

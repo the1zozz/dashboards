@@ -55,7 +55,10 @@ export class WidgetFrame {
     if (!type?.needsData || !widget.query) {
       return undefined;
     }
-    return { query: applyFilters(widget.query, this.filters()), compare: this.filters().compare, language: this.i18n.language() };
+    const query = applyFilters(widget.query, this.filters());
+    // A line per value already fills the chart: no second, earlier line for each of them.
+    const compare = query.interval && query.by ? 'none' : this.filters().compare;
+    return { query, compare, language: this.i18n.language() };
   }, { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) });
 
   protected readonly result = resource({
@@ -90,6 +93,7 @@ export class WidgetFrame {
     settings: this.widget().settings,
     result: this.result.hasValue() ? (this.result.value() ?? null) : null,
     language: this.i18n.language(),
+    filters: this.filters(),
   }));
 
   /** Arrow keys move the widget, Shift and arrow keys resize it; start and end follow the reading direction. */

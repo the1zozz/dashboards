@@ -31,6 +31,15 @@ export class DemoData implements WidgetDataSource {
     const daily = (SCALE[query.measure.of] ?? 100) * (query.measure.aggregate === 'unique' ? 0.6 : 1);
     const narrowed = query.where.length ? 0.35 : 1;
 
+    if (query.interval && query.by) {
+      // One line per value: the first few values, each a share of the whole.
+      const buckets = lastDays(days, context.language);
+      const series = (VALUES[query.by] ?? []).slice(0, query.limit ?? 4).map((name, n) => ({
+        name,
+        values: buckets.map((_, i) => Math.round(daily * narrowed * (0.5 / (n + 1)) * (0.75 + random() * 0.5) * (1 + (i % 7 >= 5 ? -0.25 : 0)))),
+      }));
+      return { kind: 'series', buckets, series };
+    }
     if (query.interval) {
       const buckets = lastDays(days, context.language);
       const values = buckets.map((_, i) => Math.round(daily * narrowed * (0.75 + random() * 0.5) * (1 + (i % 7 >= 5 ? -0.25 : 0))));

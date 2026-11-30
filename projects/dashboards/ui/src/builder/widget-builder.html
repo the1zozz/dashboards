@@ -8,7 +8,9 @@
              (input)="setTitle($any($event.target).value)" />
     </label>
 
-    @if (isNote()) {
+    @if (editor(); as e) {
+      <ng-container *ngComponentOutlet="e; inputs: editorInputs()" />
+    } @else if (isNote()) {
       <label class="dash-field">
         <span class="dash-label">{{ i18n.t('builder.text') }}</span>
         <textarea class="dash-input dash-textarea" rows="7" maxlength="4000" [value]="settingText('text')"
@@ -47,10 +49,27 @@
       </fieldset>
 
       @if (split() === 'time') {
+        <div class="dash-row">
+          <div class="dash-field">
+            <span class="dash-label">{{ i18n.t('builder.interval') }}</span>
+            <dash-select [options]="intervalOptions()" [value]="q.interval ?? null" [label]="i18n.t('builder.interval')"
+                         [invalid]="tried() && !q.interval" (valueChange)="setQuery({ interval: $any($event) })" />
+          </div>
+          <div class="dash-field is-wide">
+            <span class="dash-label">{{ i18n.t('builder.lines') }}</span>
+            <dash-select [options]="lineOptions()" [value]="q.by ?? ''" [label]="i18n.t('builder.lines')" [disabled]="!q.measure.of"
+                         (valueChange)="setLines($event)" />
+          </div>
+        </div>
+        @if (q.by) {
+          <span class="dash-hint">{{ i18n.t('builder.linesHint').replace('{n}', i18n.number(maxLines)) }}</span>
+        }
+      } @else if (split() === 'field' && type().type === 'share') {
         <div class="dash-field">
-          <span class="dash-label">{{ i18n.t('builder.interval') }}</span>
-          <dash-select [options]="intervalOptions()" [value]="q.interval ?? null" [label]="i18n.t('builder.interval')"
-                       [invalid]="tried() && !q.interval" (valueChange)="setQuery({ interval: $any($event) })" />
+          <span class="dash-label">{{ i18n.t('builder.by') }}</span>
+          <dash-select [options]="fieldOptions()" [value]="q.by ?? null" [label]="i18n.t('builder.by')" [disabled]="!q.measure.of"
+                       [placeholder]="i18n.t('builder.choose')" [invalid]="tried() && !q.by" (valueChange)="setQuery({ by: $event ?? undefined })" />
+          <span class="dash-hint">{{ i18n.t('builder.shareHint') }}</span>
         </div>
       } @else if (split() === 'field') {
         <div class="dash-row">
@@ -112,6 +131,24 @@
           }
         </div>
       </fieldset>
+
+      @if (type().type === 'goal') {
+        <fieldset class="dash-group">
+          <legend class="dash-label">{{ i18n.t('builder.display') }}</legend>
+          <div class="dash-row">
+            <label class="dash-field is-wide">
+              <span class="dash-label is-small">{{ i18n.t('builder.target') }}</span>
+              <input class="dash-input" type="number" min="0" step="any" inputmode="decimal" [value]="$any(d.settings['target']) ?? ''"
+                     [class.is-invalid]="tried() && !d.settings['target']" (input)="setTarget($any($event.target).value)" />
+            </label>
+            <label class="dash-field is-wide">
+              <span class="dash-label is-small">{{ i18n.t('builder.unit') }}</span>
+              <input class="dash-input" type="text" maxlength="12" [value]="settingText('unit')" [placeholder]="i18n.t('builder.unitPlaceholder')"
+                     (input)="setSetting('unit', $any($event.target).value)" />
+            </label>
+          </div>
+        </fieldset>
+      }
 
       @if (type().type === 'number') {
         <fieldset class="dash-group">

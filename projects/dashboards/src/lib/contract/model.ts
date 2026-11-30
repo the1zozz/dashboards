@@ -66,7 +66,10 @@ export type Period = { last: number; unit: 'hour' | 'day' | 'week' | 'month' } |
 export interface QueryDocument {
   measure: Measure;
   where: Condition[];
-  /** Split the measure by one field (Breakdown, Table). */
+  /**
+   * Split the measure by one field (Breakdown, Share, Top list, Table). With {@link interval} too, one line per value
+   * over time (a split Trend): the top {@link limit} values of the period, at most {@link MAX_SPLIT_LINES}.
+   */
   by?: string;
   /**
    * Split it over time (Trend). 'auto' follows the period: hours for up to 2 days, days up to 3 months, weeks up to a
@@ -78,6 +81,9 @@ export interface QueryDocument {
   /** The widget's own period; when absent the dashboard's applies. */
   period?: Period;
 }
+
+/** Most lines a Trend split by a field draws: one per chart colour, never a colour used twice. */
+export const MAX_SPLIT_LINES = 4;
 
 /** What is counted or added up. {@link of} names the thing (e.g. an event or record type) and {@link field} a value. */
 export interface Measure {

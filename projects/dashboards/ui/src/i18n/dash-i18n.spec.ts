@@ -31,3 +31,13 @@ describe('DashI18n.ago', () => {
     expect(i18n('ar').ago('2026-11-24T12:00:00Z', now)).toBe('أمس');
   });
 });
+
+describe('DashI18n.t', () => {
+  it('reads a package key, a ready string, or a project text in the reader’s language (English where it has none)', () => {
+    expect(i18n('ar').t('type.goal')).toBe('هدف');
+    expect(i18n('ar').t('Funnel')).toBe('Funnel');
+    expect(i18n('ar').t({ en: 'Funnel', ar: 'مسار' })).toBe('مسار');
+    expect(i18n('ar').t({ en: 'Funnel' })).toBe('Funnel');
+    expect(i18n('en').t({ en: 'Funnel', ar: 'مسار' })).toBe('Funnel');
+  });
+});

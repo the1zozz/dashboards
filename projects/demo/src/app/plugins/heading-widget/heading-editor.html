@@ -1,0 +1,8 @@
+<label class="demo-edit">
+  <span>{{ ar() ? 'النص' : 'Text' }}</span>
+  <input class="dash-input" type="text" maxlength="80" [value]="text()" (input)="set('text', $any($event.target).value)" />
+</label>
+<label class="demo-check">
+  <input type="checkbox" [checked]="!!settings()['showPeriod']" (change)="set('showPeriod', $any($event.target).checked)" />
+  {{ ar() ? 'إظهار فترة اللوحة' : 'Show the dashboard’s period' }}
+</label>

@@ -1,0 +1,21 @@
+@if (spec(); as s) {
+  <div class="dash-share">
+    <div class="dash-ring">
+      <dash-chart [spec]="s" [label]="view().title" />
+      <div class="dash-ring-total" aria-hidden="true">
+        <span class="dash-ring-figure"><bdi>{{ i18n.number(total(), { notation: 'compact' }) }}</bdi></span>
+        <span class="dash-ring-label">{{ i18n.t('widget.total') }}</span>
+      </div>
+    </div>
+    <ul class="dash-legend">
+      @for (slice of slices(); track slice.name) {
+        <li>
+          <span class="dash-swatch" [style.background]="slice.color" aria-hidden="true"></span>
+          <span class="dash-legend-name" [title]="slice.name"><bdi>{{ slice.name }}</bdi></span>
+          <span class="dash-legend-share">{{ percent(slice.share) }}</span>
+          <span class="dash-legend-value">{{ i18n.number(slice.value) }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}

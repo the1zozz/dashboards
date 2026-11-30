@@ -3,6 +3,22 @@
 `@integralways/dashboards`. Each version is released once, from a tag named after it (`0.1.0`), with the package
 attached to the GitHub release. The contract a project implements is versioned separately in CONTRACT.md.
 
+## 0.6.0 · 30 November 2026
+
+Contract 0.5: a Trend split by a field, a project widget's settings editor, and the dashboard's filters in `WidgetView`.
+
+- **Goal**: one figure against a target the widget keeps, with a bar of the way there and the progress in words
+  ("62% of the goal of 1,000", "Goal reached").
+- **Share**: a donut of the four largest values with the rest as Other, the total in the middle and a legend with
+  each value and its share.
+- **Top list**: the largest values ranked, each with a bar against the largest and, when the dashboard compares, its
+  change.
+- **Trend split into lines**: Trend's new *Lines* choice draws one line per value of a field (the four largest).
+- **A project's own widget settings**: `WidgetType.editor` and `ready` let a project's widget be set up in the
+  builder; `WidgetView.filters` lets a widget that fetches its own data follow the dashboard's period; its label and
+  description may be given in each language.
+- The demo has one of each, and a heading widget of its own with an editor.
+
 ## 0.5.0 · 29 November 2026
 
 Contract 0.4: the optional `Measurable.hint`.

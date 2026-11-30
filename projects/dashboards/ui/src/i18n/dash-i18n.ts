@@ -1,5 +1,5 @@
 import { computed, EnvironmentInjector, inject, Injectable, runInInjectionContext } from '@angular/core';
-import { Condition, DASHBOARD_LANGUAGE, Field, Period } from '@integralways/dashboards';
+import { Condition, DASHBOARD_LANGUAGE, Field, LocalText, Period } from '@integralways/dashboards';
 import { LAST_PERIOD, Language, MESSAGES, MessageKey } from './messages';
 
 /**
@@ -19,11 +19,11 @@ export class DashI18n {
 
   /**
    * The text for {@link key}, with {name} placeholders filled from {@link params}. A widget type's own label (not a
-   * package key) is returned as it is.
+   * package key) is returned as it is, or in the reader's language when it has one text per language.
    */
-  t(key: MessageKey | string, params?: Record<string, string | number>): string {
+  t(key: MessageKey | string | LocalText, params?: Record<string, string | number>): string {
     const messages = MESSAGES[this.language()] as Record<string, string>;
-    const text = messages[key] ?? key;
+    const text = typeof key === 'string' ? (messages[key] ?? key) : (key[this.language()] ?? key.en);
     return params ? text.replace(/\{(\w+)\}/g, (all, name: string) => (name in params ? String(params[name]) : all)) : text;
   }
 
