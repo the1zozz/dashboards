@@ -74,7 +74,7 @@ export class WidgetBuilder {
   protected readonly query = computed(() => this.draft().query);
 
   protected readonly measurableOptions = computed<SelectOption[]>(() =>
-    (this.fields.hasValue() ? this.fields.value().measurables : []).map((m) => ({ value: m.name, label: m.label })));
+    (this.fields.hasValue() ? this.fields.value().measurables : []).map((m) => ({ value: m.name, label: m.label, hint: m.hint })));
   /** Fields of the chosen measurable and those every measurable has. */
   private readonly allFields = computed<Field[]>(() => {
     if (!this.fields.hasValue()) {

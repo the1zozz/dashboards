@@ -3,8 +3,8 @@
 What a project implements to use `@integralways/dashboards`, and what the package promises in return. Projects are
 reviewed against this file; behaviour that is not here is not promised.
 
-**Version 0.3 · 2026-11-25** (draft: changes freely until 1.0). 0.3 adds `interval: 'auto'`; 0.2 the optional
-`canRemove` and the list.
+**Version 0.4 · 2026-11-29** (draft: changes freely until 1.0). 0.4 adds the optional `Measurable.hint`; 0.3
+`interval: 'auto'`; 0.2 the optional `canRemove` and the list.
 
 ## 1. Two entry points
 
@@ -39,8 +39,9 @@ Every method may answer with a `Promise` or an `Observable` (its first value is 
    already added the dashboard's filters to the query (section 4). The project enforces its own limits (time, rows, a
    cap per user) and answers `{ kind: 'noAccess' }` for data the user may not see: the widget then says so, and the rest
    of the dashboard still works.
-3. **`FieldCatalog`**: `measurables()` (things to count, each with its own fields) and `commonFields()` (fields every
-   measurable has). Labels are already in the user's language.
+3. **`FieldCatalog`**: `measurables()` (things to count, each with its own fields and an optional `hint`, a second
+   line in the builder's list such as where it comes from) and `commonFields()` (fields every measurable has; a field's
+   optional `values` are offered as choices in conditions). Labels are already in the user's language.
 4. **`DashboardAccess`**: `canCreate`, `canEdit(dashboard)`, `canShare(dashboard)`, and optionally
    `canRemove(dashboard)` (without it, those who may share may delete). The package hides what the user may not do;
    the project's server must still refuse it. A built-in dashboard is never edited, shared or deleted, whatever these
