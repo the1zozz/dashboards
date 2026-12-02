@@ -3,7 +3,8 @@
 What a project implements to use `@integralways/dashboards`, and what the package promises in return. Projects are
 reviewed against this file; behaviour that is not here is not promised.
 
-**Version 0.5 · 2026-11-30** (draft: changes freely until 1.0). 0.5 adds a Trend split by a field, a project widget's
+**Version 0.6 · 2026-12-02** (draft: changes freely until 1.0). 0.6 adds a Number's `sparkline` and its result's
+`trend`, a week's `cycle` with its `zone` (Activity heatmap), and `WidgetView.query`; 0.5 adds a Trend split by a field, a project widget's
 settings `editor` and `ready`, a widget type's label in each language, and `WidgetView.filters`; 0.4 the optional `Measurable.hint`; 0.3
 `interval: 'auto'`; 0.2 the optional `canRemove` and the list.
 
@@ -73,6 +74,17 @@ the data source answers it with one series per value, named by the value, larges
 3 months, weeks up to a year, else months); the package resolves it, so the data source only sees hour, day, week or
 month.
 
+Two more shapes, both optional for a data source:
+
+- **`sparkline`** on a single number (no `by`, no `interval`): the data source also answers the number's values over
+  the period at that interval, as the result's `trend` (one value per bucket, oldest first). Number draws it as a small
+  line under the figure. `'auto'` is resolved like `interval`. A data source that ignores it answers the number alone,
+  and no line is drawn.
+- **`cycle: 'week'`** (Activity heatmap): the measure for each day of the week and hour of the day, counted in `zone`,
+  the reader's IANA time zone, which the package sets when it runs the query (a widget never keeps one). Answered as a
+  `series` result: buckets `'0'` to `'23'`, one series per day named `'1'` (Monday) to `'7'` (Sunday); a missing day or
+  hour is 0. It is never combined with `by` or `interval` and never compared.
+
 The package runs `applyFilters(query, dashboard.filters)` before asking the data source: **both** the dashboard's and
 the widget's conditions apply, and the widget's own period wins over the dashboard's. A filter bar never removes a
 condition a widget has.
@@ -94,8 +106,8 @@ longest period.
 
 | `kind` | Shape | Drawn by |
 |---|---|---|
-| `number` | `value`, optional `previous` | Number, Goal (against the target in its settings) |
-| `series` | `buckets` and one or more named `series` of values | Trend (over time, one line per value when split by a field), Breakdown, Share and Top list (by a field), Table |
+| `number` | `value`, optional `previous`, optional `trend` (for a `sparkline`) | Number, Goal (against the target in its settings) |
+| `series` | `buckets` and one or more named `series` of values | Trend and Bars over time (over time; split by a field, one line per value or bars stacked from the values), Breakdown, Share and Top list (by a field), Table, Activity heatmap (a week's `cycle`) |
 | `table` | `columns` and `rows` | Table |
 | `noAccess` | — | Every widget: "You don't have access to this data." |
 

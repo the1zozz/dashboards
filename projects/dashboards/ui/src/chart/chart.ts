@@ -28,6 +28,8 @@ export interface ChartSpec {
   horizontal?: boolean;
   /** A donut's last bucket is everything else, drawn in the muted colour so no colour stands for two things. */
   other?: boolean;
+  /** Bars of several series sit on one another (the parts of one whole), with a 2px surface gap between them. */
+  stacked?: boolean;
 }
 
 /**
@@ -116,11 +118,15 @@ export class Chart {
       yAxis: spec.horizontal
         ? { ...categories, inverse: true, position: rtl ? 'right' : 'left', axisLabel: { ...font, width: 140, overflow: 'truncate' } }
         : values,
-      series: spec.series.map((s) => spec.kind === 'line'
+      series: spec.series.map((s, i) => spec.kind === 'line'
         ? { type: 'line', name: s.name, data: s.values, showSymbol: spec.buckets.length <= 31, symbolSize: 8,
             lineStyle: { width: 2 }, smooth: false }
-        : { type: 'bar', name: s.name, data: s.values, barMaxWidth: 28,
-            itemStyle: { borderRadius: spec.horizontal ? (rtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : [4, 4, 0, 0] } }),
+        : spec.stacked
+          // Stacked: only the top part is rounded, and each part is ringed in the surface colour so they stay apart.
+          ? { type: 'bar', name: s.name, data: s.values, barMaxWidth: 28, stack: 'total',
+              itemStyle: { borderRadius: i === spec.series.length - 1 ? [4, 4, 0, 0] : 0, borderColor: token('--dash-surface'), borderWidth: 1 } }
+          : { type: 'bar', name: s.name, data: s.values, barMaxWidth: 28,
+              itemStyle: { borderRadius: spec.horizontal ? (rtl ? [4, 0, 0, 4] : [0, 4, 4, 0]) : [4, 4, 0, 0] } }),
     };
   }
 

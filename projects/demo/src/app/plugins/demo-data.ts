@@ -31,6 +31,16 @@ export class DemoData implements WidgetDataSource {
     const daily = (SCALE[query.measure.of] ?? 100) * (query.measure.aggregate === 'unique' ? 0.6 : 1);
     const narrowed = query.where.length ? 0.35 : 1;
 
+    if (query.cycle === 'week') {
+      // Busy on working days and in working hours, quiet at night: one series per day, 24 hours each.
+      const hours = Array.from({ length: 24 }, (_, h) => String(h));
+      const series = [1, 2, 3, 4, 5, 6, 7].map((day) => ({
+        name: String(day),
+        values: hours.map((_, h) => Math.round(daily * days / 7 / 24 * narrowed * (day >= 6 ? 0.55 : 1)
+          * (h < 7 ? 0.15 : h < 9 ? 0.7 : h < 18 ? 1.6 + (h === 11 || h === 15 ? 0.5 : 0) : h < 22 ? 0.9 : 0.35) * (0.8 + random() * 0.4))),
+      }));
+      return { kind: 'series', buckets: hours, series };
+    }
     if (query.interval && query.by) {
       // One line per value: the first few values, each a share of the whole.
       const buckets = lastDays(days, context.language);
@@ -60,7 +70,12 @@ export class DemoData implements WidgetDataSource {
       };
     }
     const value = Math.round(daily * days * narrowed * (0.85 + random() * 0.3));
-    return { kind: 'number', value, previous: context.compare === 'previous' ? Math.round(value * (0.75 + random() * 0.45)) : undefined };
+    const previous = context.compare === 'previous' ? Math.round(value * (0.75 + random() * 0.45)) : undefined;
+    // A line under the figure: the period's days, with a quieter weekend.
+    const trend = query.sparkline
+      ? lastDays(days, context.language).map((_, i) => Math.round(daily * narrowed * (0.75 + random() * 0.5) * (1 + (i % 7 >= 5 ? -0.25 : 0))))
+      : undefined;
+    return { kind: 'number', value, previous, trend };
   }
 }
 

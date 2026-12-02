@@ -80,6 +80,23 @@ export interface QueryDocument {
   limit?: number;
   /** The widget's own period; when absent the dashboard's applies. */
   period?: Period;
+  /**
+   * A single number (no {@link by}, no {@link interval}) also asks for its values over time at this interval, for a
+   * small line under the figure: the result's {@code trend}. 'auto' is resolved as for {@link interval}. A data source
+   * that does not draw it answers the number alone, and no line is shown.
+   */
+  sparkline?: 'auto' | 'hour' | 'day' | 'week' | 'month';
+  /**
+   * Over a typical week (Activity heatmap): the measure for each day of the week and hour of the day, in
+   * {@link zone}. Answered as a {@code series} result: buckets '0' to '23' (the hours), one series per day named '1'
+   * (Monday) to '7' (Sunday). Not combined with {@link by} or {@link interval}, and never compared.
+   */
+  cycle?: 'week';
+  /**
+   * The IANA time zone a {@link cycle} counts hours in. The package sets it to the reader's own zone when it runs the
+   * query, so a widget never keeps one.
+   */
+  zone?: string;
 }
 
 /** Most lines a Trend split by a field draws: one per chart colour, never a colour used twice. */
@@ -104,7 +121,7 @@ export interface Condition {
 
 /** What a project's data source answers for one widget. */
 export type WidgetResult =
-  | { kind: 'number'; value: number; previous?: number }
+  | { kind: 'number'; value: number; previous?: number; trend?: number[] }
   | { kind: 'series'; buckets: string[]; series: { name: string; values: number[] }[] }
   | { kind: 'table'; columns: string[]; rows: (string | number | null)[][] }
   | { kind: 'noAccess' };
