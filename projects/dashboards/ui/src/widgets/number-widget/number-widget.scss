@@ -55,3 +55,31 @@
   font-weight: 400;
   color: var(--dash-muted);
 }
+
+.dash-sparkline {
+  display: block;
+  inline-size: 100%;
+  block-size: 32px;
+  flex: none;
+  margin-block-start: var(--dash-space-1);
+  overflow: visible;
+
+  // Time runs with the reading direction, as on the charts.
+  :host-context([dir='rtl']) & {
+    transform: scaleX(-1);
+  }
+}
+
+.dash-sparkline-line {
+  fill: none;
+  stroke: var(--dash-chart-1);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.dash-sparkline-area {
+  fill: color-mix(in oklab, var(--dash-chart-1) 14%, transparent);
+  stroke: none;
+}

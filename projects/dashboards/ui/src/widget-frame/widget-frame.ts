@@ -56,8 +56,8 @@ export class WidgetFrame {
       return undefined;
     }
     const query = applyFilters(widget.query, this.filters());
-    // A line per value already fills the chart: no second, earlier line for each of them.
-    const compare = query.interval && query.by ? 'none' : this.filters().compare;
+    // A line per value already fills the chart: no second, earlier line for each of them. A week's cycle has none.
+    const compare = (query.interval && query.by) || query.cycle ? 'none' : this.filters().compare;
     return { query, compare, language: this.i18n.language() };
   }, { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) });
 
@@ -92,6 +92,7 @@ export class WidgetFrame {
     title: this.widget().title,
     settings: this.widget().settings,
     result: this.result.hasValue() ? (this.result.value() ?? null) : null,
+    query: this.request()?.query,
     language: this.i18n.language(),
     filters: this.filters(),
   }));

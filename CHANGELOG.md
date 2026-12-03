@@ -3,6 +3,21 @@
 `@integralways/dashboards`. Each version is released once, from a tag named after it (`0.1.0`), with the package
 attached to the GitHub release. The contract a project implements is versioned separately in CONTRACT.md.
 
+## 0.7.0 · 2 December 2026
+
+Contract 0.6: a Number's `sparkline`, a week's `cycle` and `zone`, and `WidgetView.query`. All optional for a data
+source: one that ignores them keeps working.
+
+- **A line under a Number**: *Show a line over the period under the number* draws the period's values as a small line
+  under the figure, from the result's `trend`.
+- **Bars over time**: a bar for each day, week or month. *Split each bar* stacks it from the four largest values of a
+  field; compared with the previous period, the two bars stand side by side.
+- **Activity heatmap**: when things happen over a typical week, days by hours, in each reader's own time zone; one
+  colour from light to dark, the busiest hour said in words, and the week starting on the reader's first day (Saturday
+  in Arabic).
+- `WidgetView.query` gives a widget the query its result answers.
+- The demo's dashboard has a line under two numbers, Bars over time and an Activity heatmap.
+
 ## 0.6.0 · 30 November 2026
 
 Contract 0.5: a Trend split by a field, a project widget's settings editor, and the dashboard's filters in `WidgetView`.

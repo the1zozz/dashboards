@@ -55,15 +55,18 @@
             <dash-select [options]="intervalOptions()" [value]="q.interval ?? null" [label]="i18n.t('builder.interval')"
                          [invalid]="tried() && !q.interval" (valueChange)="setQuery({ interval: $any($event) })" />
           </div>
+          @let stacked = type().type === 'columns';
           <div class="dash-field is-wide">
-            <span class="dash-label">{{ i18n.t('builder.lines') }}</span>
-            <dash-select [options]="lineOptions()" [value]="q.by ?? ''" [label]="i18n.t('builder.lines')" [disabled]="!q.measure.of"
-                         (valueChange)="setLines($event)" />
+            <span class="dash-label">{{ i18n.t(stacked ? 'builder.stack' : 'builder.lines') }}</span>
+            <dash-select [options]="lineOptions()" [value]="q.by ?? ''" [label]="i18n.t(stacked ? 'builder.stack' : 'builder.lines')"
+                         [disabled]="!q.measure.of" (valueChange)="setLines($event)" />
           </div>
         </div>
         @if (q.by) {
-          <span class="dash-hint">{{ i18n.t('builder.linesHint').replace('{n}', i18n.number(maxLines)) }}</span>
+          <span class="dash-hint">{{ i18n.t(type().type === 'columns' ? 'builder.stackHint' : 'builder.linesHint').replace('{n}', i18n.number(maxLines)) }}</span>
         }
+      } @else if (split() === 'cycle') {
+        <span class="dash-hint">{{ i18n.t('builder.heatmapHint') }}</span>
       } @else if (split() === 'field' && type().type === 'share') {
         <div class="dash-field">
           <span class="dash-label">{{ i18n.t('builder.by') }}</span>
@@ -161,6 +164,10 @@
           <label class="dash-choice">
             <input type="checkbox" [checked]="d.settings['higherIsBetter'] !== false" (change)="setSetting('higherIsBetter', $any($event.target).checked)" />
             {{ i18n.t('builder.higherIsBetter') }}
+          </label>
+          <label class="dash-choice">
+            <input type="checkbox" [checked]="!!q.sparkline" (change)="setSparkline($any($event.target).checked)" />
+            {{ i18n.t('builder.sparkline') }}
           </label>
         </fieldset>
       }

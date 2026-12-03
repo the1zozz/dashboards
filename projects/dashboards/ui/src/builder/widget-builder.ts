@@ -23,10 +23,11 @@ import { goalTarget } from '../widgets/goal-widget/goal-widget';
 export type WidgetDraft = Omit<Widget, 'id' | 'position'>;
 
 /** How a widget type splits its measure. */
-type Split = 'none' | 'time' | 'field';
+type Split = 'none' | 'time' | 'field' | 'cycle';
 
 const SPLIT: Record<string, Split> = {
-  number: 'none', goal: 'none', trend: 'time', breakdown: 'field', share: 'field', ranking: 'field', table: 'field',
+  number: 'none', goal: 'none', trend: 'time', columns: 'time', breakdown: 'field', share: 'field', ranking: 'field',
+  table: 'field', heatmap: 'cycle',
 };
 /** Share folds what it does not draw into "Other", so it reads as many values as a project gives (core: 50). */
 const SHARE_ROWS = 50;
@@ -87,7 +88,7 @@ export class WidgetBuilder {
   }));
   /** Trend's choice of one line per value: the field options, after "one line". */
   protected readonly lineOptions = computed<SelectOption[]>(() => [
-    { value: '', label: this.i18n.t('builder.oneLine') }, ...this.fieldOptions(),
+    { value: '', label: this.i18n.t(this.type().type === 'columns' ? 'builder.oneColour' : 'builder.oneLine') }, ...this.fieldOptions(),
   ]);
   protected readonly maxLines = MAX_SPLIT_LINES;
   protected readonly query = computed(() => this.draft().query);
@@ -191,6 +192,19 @@ export class WidgetBuilder {
     });
   }
 
+  /** Number: a small line over the period under the figure, at the interval that suits the period. */
+  protected setSparkline(on: boolean): void {
+    this.updateQuery((q) => {
+      const next = { ...q };
+      if (on) {
+        next.sparkline = 'auto';
+      } else {
+        delete next.sparkline;
+      }
+      return next;
+    });
+  }
+
   /** Goal: the target, a positive number, or nothing yet. */
   protected setTarget(text: string): void {
     const n = Number(text);
@@ -276,6 +290,7 @@ export class WidgetBuilder {
     const split = SPLIT[type.type] ?? 'none';
     const query: QueryDocument = { measure: { aggregate: 'count', of: '' }, where: [] };
     if (split === 'time') query.interval = 'auto';
+    if (split === 'cycle') query.cycle = 'week';
     if (split === 'field') query.limit = type.type === 'share' ? SHARE_ROWS : 10;
     return { type: type.type, title: '', settings: {}, query };
   }

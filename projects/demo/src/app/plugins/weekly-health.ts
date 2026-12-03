@@ -1,6 +1,6 @@
 import { Dashboard } from '@integralways/dashboards';
 
-/** The demo's sample dashboard: every built-in widget type, the demo's own heading, and one widget the reader may not see. */
+/** The demo's sample dashboard: every built-in widget type (two numbers with their line over the week), the demo's own heading, and one widget the reader may not see. */
 export const WEEKLY_HEALTH: Dashboard = {
   id: 'weekly-health',
   name: 'Weekly health',
@@ -11,9 +11,9 @@ export const WEEKLY_HEALTH: Dashboard = {
   version: 1,
   filters: { period: { last: 7, unit: 'day' }, compare: 'previous', where: [] },
   widgets: [
-    { id: 'w1', type: 'number', title: 'Visits', query: { measure: { aggregate: 'count', of: 'visit' }, where: [] },
+    { id: 'w1', type: 'number', title: 'Visits', query: { measure: { aggregate: 'count', of: 'visit' }, where: [], sparkline: 'auto' },
       settings: {}, position: { x: 0, y: 0, w: 3, h: 2 } },
-    { id: 'w2', type: 'number', title: 'Sign-ups', query: { measure: { aggregate: 'count', of: 'sign_up' }, where: [] },
+    { id: 'w2', type: 'number', title: 'Sign-ups', query: { measure: { aggregate: 'count', of: 'sign_up' }, where: [], sparkline: 'auto' },
       settings: {}, position: { x: 3, y: 0, w: 3, h: 2 } },
     { id: 'w3', type: 'number', title: 'Tasks completed', query: { measure: { aggregate: 'count', of: 'task.completed' }, where: [] },
       settings: {}, position: { x: 6, y: 0, w: 3, h: 2 } },
@@ -42,5 +42,11 @@ export const WEEKLY_HEALTH: Dashboard = {
       by: 'country', limit: 50 }, settings: {}, position: { x: 0, y: 15, w: 6, h: 4 } },
     { id: 'w15', type: 'ranking', title: 'Top channels', query: { measure: { aggregate: 'count', of: 'visit' }, where: [],
       by: 'channel', limit: 10 }, settings: {}, position: { x: 6, y: 15, w: 6, h: 4 } },
+    { id: 'w16', type: 'heading', title: '', settings: { text: 'When it happens', showPeriod: true },
+      position: { x: 0, y: 19, w: 12, h: 1 } },
+    { id: 'w17', type: 'columns', title: 'Sign-ups by plan', query: { measure: { aggregate: 'count', of: 'sign_up' }, where: [],
+      interval: 'auto', by: 'plan', limit: 4 }, settings: {}, position: { x: 0, y: 20, w: 6, h: 4 } },
+    { id: 'w18', type: 'heatmap', title: 'Visits by day and hour', query: { measure: { aggregate: 'count', of: 'visit' }, where: [],
+      cycle: 'week' }, settings: {}, position: { x: 6, y: 20, w: 6, h: 4 } },
   ],
 };

@@ -1,0 +1,83 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dash-space-2);
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+// A column for the day names, then 24 hours; seven rows that share the height, then the hour labels.
+.dash-heatmap {
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  grid-template-columns: max-content repeat(24, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(6px, 1fr)) auto;
+  gap: 2px;
+  align-items: stretch;
+}
+
+.dash-heatmap-day {
+  align-self: center;
+  padding-inline-end: var(--dash-space-2);
+  font-size: 11px;
+  color: var(--dash-muted);
+  white-space: nowrap;
+}
+
+.dash-heatmap-cell {
+  display: block;
+  min-block-size: 6px;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--dash-chart-1) var(--dash-strength, 0%), var(--dash-surface));
+
+  &.is-empty {
+    background: color-mix(in oklab, var(--dash-line) 45%, var(--dash-surface));
+  }
+
+  &:hover {
+    outline: 2px solid var(--dash-ink);
+    outline-offset: -1px;
+  }
+}
+
+.dash-heatmap-hour {
+  grid-column: span 3;
+  padding-block-start: 2px;
+  font-size: 11px;
+  color: var(--dash-muted);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.dash-heatmap-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dash-space-1) var(--dash-space-3);
+  font-size: var(--dash-text-sm);
+}
+
+.dash-heatmap-busiest {
+  font-weight: 600;
+  color: var(--dash-ink);
+}
+
+.dash-heatmap-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--dash-muted);
+
+  .dash-heatmap-cell {
+    inline-size: 12px;
+    block-size: 12px;
+    min-block-size: 0;
+
+    &:hover {
+      outline: none;
+    }
+  }
+}

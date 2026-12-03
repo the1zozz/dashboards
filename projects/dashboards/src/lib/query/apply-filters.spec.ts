@@ -17,6 +17,20 @@ describe('applyFilters', () => {
     expect(query.where).toHaveLength(1);
   });
 
+  it('resolves an automatic sparkline interval from the period', () => {
+    const query: QueryDocument = { measure: { aggregate: 'count', of: 'signup' }, where: [], sparkline: 'auto' };
+    expect(applyFilters(query, filters, new Date('2026-11-25T12:00:00Z')).sparkline).toBe('day');
+    expect(applyFilters({ ...query, sparkline: 'week' }, filters).sparkline).toBe('week');
+  });
+
+  it('counts a week cycle in the reader zone, never one the widget keeps', () => {
+    const query: QueryDocument = { measure: { aggregate: 'count', of: 'signup' }, where: [], cycle: 'week' };
+    const run = applyFilters(query, filters);
+    expect(run.zone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(query.zone).toBeUndefined();
+    expect(applyFilters({ measure: query.measure, where: [] }, filters).zone).toBeUndefined();
+  });
+
   it('keeps a widget own period over the dashboard one', () => {
     const query: QueryDocument = { measure: { aggregate: 'count', of: 'signup' }, where: [], period: { last: 30, unit: 'day' } };
     expect(applyFilters(query, filters).period).toEqual({ last: 30, unit: 'day' });

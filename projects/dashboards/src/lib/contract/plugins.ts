@@ -108,6 +108,8 @@ export interface WidgetView {
   title: string;
   settings: Record<string, unknown>;
   result: WidgetResult | null;
+  /** The query the result answers, with the dashboard's filters applied; absent for a widget without data. */
+  query?: QueryDocument;
   language: string;
   /**
    * The dashboard's filters as they apply now (the reader's, in the filter bar): a widget that fetches its own data

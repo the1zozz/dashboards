@@ -11,4 +11,10 @@
   } @else if (v.previous === 0) {
     <div class="dash-change dash-muted">{{ i18n.t('widget.noPrevious') }}</div>
   }
+  @if (sparkline(); as s) {
+    <svg class="dash-sparkline" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
+      <path class="dash-sparkline-area" [attr.d]="s.area" />
+      <path class="dash-sparkline-line" [attr.d]="s.line" />
+    </svg>
+  }
 }

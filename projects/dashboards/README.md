@@ -1,7 +1,7 @@
 # @integralways/dashboards
 
-Dashboards with dynamic widgets for any Angular 22 app: a 12-column grid, built-in Number, Trend, Breakdown, Table and
-Note widgets, English and Arabic, light and dark. The app plugs in where dashboards are saved and where the numbers come
+Dashboards with dynamic widgets for any Angular 22 app: a 12-column grid, built-in Number (with an optional line over the
+period), Goal, Trend, Bars over time, Breakdown, Share, Top list, Activity heatmap, Table and Note widgets, English and Arabic, light and dark. The app plugs in where dashboards are saved and where the numbers come
 from; the package knows nothing about any backend. What a project implements is in [CONTRACT.md](../../CONTRACT.md).
 
 ## Use it

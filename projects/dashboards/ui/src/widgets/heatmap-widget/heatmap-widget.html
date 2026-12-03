@@ -1,0 +1,26 @@
+@if (grid(); as g) {
+  <div class="dash-heatmap" role="img" [attr.aria-label]="g.busiest ?? view().title">
+    @for (row of g.rows; track row.day) {
+      <span class="dash-heatmap-day" aria-hidden="true">{{ row.name }}</span>
+      @for (cell of row.cells; track cell.hour) {
+        <span class="dash-heatmap-cell" [class.is-empty]="cell.value === 0" [style.--dash-strength]="strength(cell.level)"
+              [title]="cell.label" aria-hidden="true"></span>
+      }
+    }
+    <span aria-hidden="true"></span>
+    @for (h of hourLabels(); track h.hour) {
+      <span class="dash-heatmap-hour" aria-hidden="true">{{ h.label }}</span>
+    }
+  </div>
+  <div class="dash-heatmap-foot">
+    <span class="dash-heatmap-busiest">{{ g.busiest ?? i18n.t('heatmap.quiet') }}</span>
+    <span class="dash-heatmap-scale" aria-hidden="true">
+      {{ i18n.t('heatmap.less') }}
+      <span class="dash-heatmap-cell" [style.--dash-strength]="'12%'"></span>
+      <span class="dash-heatmap-cell" [style.--dash-strength]="'41%'"></span>
+      <span class="dash-heatmap-cell" [style.--dash-strength]="'71%'"></span>
+      <span class="dash-heatmap-cell" [style.--dash-strength]="'100%'"></span>
+      {{ i18n.t('heatmap.more') }}
+    </span>
+  </div>
+}

@@ -31,6 +31,27 @@ export class DashI18n {
     return new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 2, ...options }).format(value);
   }
 
+  /** A day of the week, 1 (Monday) to 7 (Sunday), by name: short ("Tue") or long ("Tuesday"). */
+  weekday(day: number, style: 'short' | 'long' = 'short'): string {
+    // 1 January 2024 was a Monday.
+    return new Intl.DateTimeFormat(this.locale(), { weekday: style, timeZone: 'UTC' }).format(Date.UTC(2024, 0, day));
+  }
+
+  /** An hour of the day, 0 to 23, as the reader's clock writes it ("3 PM", "15"). */
+  hour(hour: number): string {
+    return new Intl.DateTimeFormat(this.locale(), { hour: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1, hour));
+  }
+
+  /** The day a week starts on where the reader is, 1 (Monday) to 7 (Sunday): Saturday in Arabic, Sunday in English. */
+  firstDay(): number {
+    try {
+      const locale = new Intl.Locale(this.locale()) as Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+      return locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay ?? 1;
+    } catch {
+      return 1;
+    }
+  }
+
   /** A period in words: "Last 7 days", or the dates it covers ("1–7 Nov 2026"), both days included. */
   period(period: Period): string {
     if ('last' in period) {
